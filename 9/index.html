@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>김소월일까, 기계일까</title>
+<style>
+:root{--ink:#18233a;--hot:#e8502f;--hot-d:#c23c1f;--mid:#5d6a80;--line:#cfd7e3;--pale:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.65 Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:18px 20px 48px;min-height:100vh}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+nav{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:26px}
+nav button{background:none;border:0;padding:10px 0;min-height:44px;color:var(--mid);font-size:15px;border-bottom:3px solid transparent}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;border-color:var(--hot)}
+h1{font-size:26px;line-height:1.35;letter-spacing:-.03em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+p{margin:0 0 14px}.dim{color:var(--mid);font-size:15px}
+.poem{font-family:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Batang',serif;font-size:25px;line-height:1.75;min-height:190px;display:flex;align-items:center;border-left:4px solid var(--hot);padding-left:20px;margin:20px 0;white-space:pre-line}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.go{background:var(--ink);color:#fff;border:0;min-height:56px;padding:0 20px;font-weight:700;font-size:18px}
+.go.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.go:active{transform:translateY(1px)}.go:disabled{opacity:.35;cursor:default}
+.say{min-height:104px;margin-top:16px}.say b{font-size:20px;display:block}
+.dots{display:flex;gap:6px;margin:0 0 4px}.dots i{width:26px;height:6px;background:var(--line)}.dots .o{background:var(--ink)}.dots .x{background:var(--hot)}
+.out{font-family:'Noto Serif KR','Nanum Myeongjo','AppleMyungjo','Batang',serif;font-size:23px;line-height:1.7;min-height:170px;margin:14px 0;white-space:pre-line;padding:16px 18px;background:var(--pale)}
+.out .now{background:var(--hot);color:#fff;padding:0 3px}
+.bag{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;align-content:flex-start}
+.bag button{background:#fff;border:2px solid var(--ink);min-width:56px;min-height:56px;font-size:21px;font-weight:700;padding:0 10px}
+.bag small{font-size:12px;font-weight:500;color:var(--mid);display:block;line-height:1.1;margin-top:-2px}
+.seg{display:flex;margin:4px 0 10px}.seg button{flex:1;min-height:46px;background:#fff;border:2px solid var(--ink);margin-left:-2px;font-size:15px}.seg button:first-child{margin-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.copy{height:10px;background:var(--pale);margin:6px 0}.copy i{display:block;height:100%;background:var(--hot);width:0;transition:width .25s}
+textarea{width:100%;min-height:150px;border:2px solid var(--ink);border-radius:0;padding:12px;font-size:16px;line-height:1.6;background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row .go{flex:1;min-width:130px;font-size:16px;min-height:50px;padding:0 12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<nav><button data-t="quiz" aria-current="true">맞히기</button><button data-t="write">이어 쓰기</button><button data-t="mine">내 글 넣기</button></nav>
+
+<section id="quiz">
+ <p class="dim">책은 덮고 해 보세요. 진짜 「산유화」 토막과 기계가 지은 토막이 섞여 나옵니다.</p>
+ <div class="dots" id="dots" aria-hidden="true"></div>
+ <h1 id="qh">누가 쓴 토막일까?</h1>
+ <div class="poem" id="qp"></div>
+ <div class="two" id="qb"><button class="go alt" data-a="0">김소월</button><button class="go" data-a="1">기계</button></div>
+ <div class="say" id="qs" role="status"></div>
+</section>
+
+<section id="write" hidden>
+ <h1 id="wh">기계가 되어 한 글자씩</h1>
+ <p class="dim" id="wd"></p>
+ <div class="seg" id="mem" role="group" aria-label="기억하는 글자 수"><button data-m="1" aria-pressed="true">한 글자 기억</button><button data-m="2" aria-pressed="false">두 글자</button><button data-m="3" aria-pressed="false">세 글자</button></div>
+ <div class="out" id="out" aria-live="polite"></div>
+ <div class="bag" id="bag"></div>
+ <div class="row"><button class="go" id="auto">기계에게 맡기기</button><button class="go alt" id="again">처음부터</button></div>
+ <div style="margin-top:22px"><div class="dim" id="ct"></div><div class="copy"><i id="cb"></i></div></div>
+ <div class="row"><button class="go alt" id="save">그림으로 저장</button></div>
+</section>
+
+<section id="mine" hidden>
+ <h1>내 글을 흉내 내는 기계</h1>
+ <p class="dim">일기나 노랫말, 독후감을 붙여 넣으세요. 길수록 재미있습니다. 이 글은 어디에도 보내지 않고, 창을 닫으면 사라집니다.</p>
+ <textarea id="ta" aria-label="내 글" placeholder="여기에 40글자 이상 적거나 붙여 넣기"></textarea>
+ <div class="row"><button class="go" id="use">이 글로 이어 쓰기</button><button class="go alt" id="back">산유화로 돌아가기</button></div>
+ <p class="dim" id="ms" role="status" style="margin-top:12px"></p>
+</section>
+</main>
+<script>
+const SAN=`산에는 꽃 피네
+꽃이 피네
+갈 봄 여름 없이
+꽃이 피네
+산에
+산에
+피는 꽃은
+저만치 혼자서 피어 있네
+산에서 우는 작은 새요
+꽃이 좋아
+산에서
+사노라네
+산에는 꽃 지네
+꽃이 지네
+갈 봄 여름 없이
+꽃이 지네`;
+const $=id=>document.getElementById(id), pick=a=>a[Math.floor(Math.random()*a.length)];
+// 글자 배열과, 글자 바로 뒤의 띄어쓰기·줄 바꿈. 글자는 문장 부호를 빼고 센다.
+function read(t){const ch=[],gap=[];for(const c of t){if(/[\p{L}\p{N}]/u.test(c)){ch.push(c);gap.push('')}else if(ch.length){const k=gap.length-1;gap[k]=c==='\n'||gap[k]==='\n'?'\n':' '}}return{ch,gap,s:ch.join('')}}
+let src=read(SAN),name='산유화',mem=1,seq=[],timer=0;
+// 지금까지 쓴 끝의 m글자와 똑같은 자리를 원문에서 모두 찾는다
+function spots(ch,m){const n=Math.min(m,ch.length),tail=ch.slice(-n).join(''),r=[];for(let i=n-1;i<src.ch.length-1;i++)if(src.ch.slice(i-n+1,i+1).join('')===tail)r.push(i);return r}
+function step(sq,m,want){let r=spots(sq.map(x=>x.c),m);if(want)r=r.filter(i=>src.ch[i+1]===want);if(!r.length)return false;const i=pick(r);sq[sq.length-1].g=src.gap[i];sq.push({c:src.ch[i+1],g:''});return true}
+const show=sq=>sq.map((x,i)=>x.c+(i<sq.length-1?x.g:'')).join('');
+// ── 맞히기 ──
+const P=read(SAN);let round=0,good=0,truth=0,used=new Set(),marks=[];
+function real(){const L=SAN.split('\n');for(;;){const i=Math.floor(Math.random()*(L.length-3)),t=L.slice(i,i+3+Math.floor(Math.random()*2)).join('\n');if(!used.has(t)&&read(t).ch.length>9)return t}}
+function fake(){for(let k=0;k<3000;k++){const i=pick([...SAN.split('\n').keys()]),first=SAN.split('\n')[i][0];const sq=[{c:first,g:''}];const n=13+Math.floor(Math.random()*6);while(sq.length<n&&step(sq,1));const last=src.gap[P.ch.length-1];
+  const s=sq.map(x=>x.c).join(''),t=show(sq),ends=/네$|요$|아$|서$/.test(s);const lines=t.split('\n').length;
+  if(ends&&lines>=3&&lines<=4&&!P.s.includes(s)&&!used.has(t))return t}return '꽃이 좋아\n산에서\n사노라네\n산에서 우는 꽃은'}
+let plan=[];
+function ask(){if(!round){used.clear();marks=[];good=0;do plan=Array.from({length:5},()=>Math.random()<.5?1:0);while(new Set(plan).size<2)}
+ truth=plan[round];const t=truth?fake():real();used.add(t);$('qp').textContent=t;$('qh').textContent='누가 쓴 토막일까?';$('qb').hidden=false;$('qs').innerHTML='';dots()}
+function dots(){$('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${marks[i]===undefined?'':marks[i]?'o':'x'}"></i>`).join('')}
+// 원문에 없는 이음새를 찾아 알려 준다(세 글자씩 견주기)
+function seam(t){const ch=read(t).s;for(let i=0;i+3<=ch.length;i++)if(!P.s.includes(ch.slice(i,i+3)))return ch.slice(i,i+3);return ''}
+$('qb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=+b.dataset.a===truth;good+=ok;marks.push(ok);round++;dots();$('qb').hidden=true;
+ const t=$('qp').textContent,k=truth?seam(t):'';
+ $('qs').innerHTML=`<b>${ok?'맞았습니다':truth?'속았습니다':'아깝습니다'}. ${truth?'기계':'김소월'}가 썼습니다</b><p class="dim">${truth?(k?`「${k}」는 원래 시에 없습니다. 기계가 여기서 길을 갈아탔습니다.`:'글자는 다 이어지지만 원래 시에는 없는 차례입니다.'):'「산유화」에 그대로 나오는 토막입니다.'}</p><button class="go" id="nx">${round<5?'다음 토막':'결과 보기'}</button>`.replace('김소월가','김소월이');
+ $('nx').onclick=()=>round<5?ask():end();$('nx').focus({preventScroll:true})};
+function end(){$('qh').textContent=`다섯 토막 가운데 ${good}토막을 맞혔습니다`;$('qp').textContent=good===5?'기계의 버릇을\n알아챘네요':good>=3?'제법 헷갈리지요\n기계는 한 글자만\n기억했을 뿐인데':'사람과 기계를\n가리기가\n쉽지 않지요';
+ $('qs').innerHTML='<div class="row" style="margin:0"><button class="go" id="g1">기계는 어떻게 썼을까</button><button class="go alt" id="g2">한 번 더</button></div>';$('g1').onclick=()=>tab('write');$('g2').onclick=()=>{round=0;ask()}}
+// ── 이어 쓰기 ──
+const LEN=36;
+function start(){stop();const c=name==='산유화'?'꽃':src.ch[0];seq=[{c,g:''}];draw()}
+function draw(){const t=show(seq.slice(0,-1).concat({c:'',g:''})),last=seq[seq.length-1].c;const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+ $('out').innerHTML=esc(t)+`<span class="now">${esc(last)}</span>`;
+ const r=spots(seq.map(x=>x.c),mem),m={};r.forEach(i=>m[src.ch[i+1]]=(m[src.ch[i+1]]||0)+1);const ks=Object.keys(m).sort((a,b)=>m[b]-m[a]),full=seq.length>=LEN;
+ $('bag').innerHTML=full||!ks.length?`<p class="dim">${full?'한 편이 다 되었습니다.':'원문의 끝에 닿아 다음 글자가 없습니다.'} 처음부터 다시 뽑아 보세요.</p>`:ks.map(k=>`<button data-c="${esc(k)}">${esc(k)}<small>${m[k]}장</small></button>`).join('')+(ks.length===1?'<p class="dim" style="align-self:center;margin:0">외길입니다</p>':'');
+ $('auto').disabled=full||!ks.length;
+ const s=seq.map(x=>x.c).join('');let best=1;for(let i=0;i<s.length;i++)for(let j=i+best+1;j<=s.length&&src.s.includes(s.slice(i,j));j++)best=j-i;
+ $('ct').parentNode.style.visibility=s.length<10?'hidden':'visible';$('ct').textContent=`원문을 그대로 베낀 가장 긴 토막: ${s.length}글자 가운데 ${best}글자`;$('cb').style.width=best/s.length*100+'%';
+ $('wd').textContent=mem===1?`「${last}」 다음에 올 글자를 주머니에서 고르세요. 장수가 많을수록 기계가 자주 뽑습니다.`:`끝의 ${mem}글자까지 기억하고 고릅니다. 갈림길이 줄어듭니다.`}
+function stop(){clearInterval(timer);timer=0;$('auto').textContent='기계에게 맡기기'}
+$('bag').onclick=e=>{const b=e.target.closest('button');if(b){stop();step(seq,mem,b.dataset.c);draw()}};
+$('auto').onclick=()=>{if(timer)return stop();$('auto').textContent='멈추기';timer=setInterval(()=>{if(seq.length>=LEN||!step(seq,mem)){stop()}draw()},matchMedia('(prefers-reduced-motion:reduce)').matches?60:130)};
+$('again').onclick=start;
+$('mem').onclick=e=>{const b=e.target.closest('button');if(b){setMem(+b.dataset.m);start()}};
+function setMem(m){mem=m;[...$('mem').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===m))}
+$('save').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=1350;x.fillStyle='#18233a';x.fillRect(0,0,1080,1350);x.fillStyle='#e8502f';x.fillRect(90,150,10,860);x.fillStyle='#fff';x.font="54px 'Noto Serif KR','Nanum Myeongjo',Batang,serif";
+ let y=200;for(const l of show(seq).split('\n')){let w='';for(const ch of l){if(x.measureText(w+ch).width>820){if(y<1010)x.fillText(w,140,y);y+=88;w=''}w+=ch}if(y<1010)x.fillText(w,140,y);y+=88}
+ x.font="600 38px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(`기억이 ${mem}글자뿐인 기계가 지은 글`,90,1150);x.fillStyle='#c9d3e6';x.font="32px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(name==='산유화'?'바탕이 된 시: 김소월 「산유화」':'바탕이 된 글: 내가 쓴 글',90,1210);x.fillText('AI 이전에 수학이 있었다 · 9장',90,1262);
+ const a=document.createElement('a');a.download='기계가_지은_글.png';a.href=c.toDataURL('image/png');a.click()};
+// ── 내 글 ──
+$('use').onclick=()=>{const t=read($('ta').value.slice(0,20000));if(t.ch.length<40){$('ms').textContent=`지금 ${t.ch.length}글자입니다. 40글자는 되어야 놀 만합니다. 같은 글자가 여러 번 나올수록 갈림길이 많아집니다.`;return}src=t;name='내 글';setMem(1);$('ms').textContent='';$('wh').textContent='내 글로 만든 기계';start();tab('write')};
+$('back').onclick=()=>{src=read(SAN);name='산유화';$('wh').textContent='기계가 되어 한 글자씩';start();tab('write')};
+function tab(t){stop();['quiz','write','mine'].forEach(k=>$(k).hidden=k!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));if(t==='quiz'&&name!=='산유화'){src=read(SAN);name='산유화';$('wh').textContent='기계가 되어 한 글자씩';start()}scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+start();ask();
+</script>
+</html>
