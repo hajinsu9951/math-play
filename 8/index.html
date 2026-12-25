@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>안개 속 내려가기</title>
+<style>
+:root{--ink:#18233a;--hot:#e8502f;--hot-d:#c23c1f;--mid:#5d6a80;--line:#cfd7e3;--pale:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.65 Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:560px;margin:0 auto;padding:18px 20px 40px;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,.h:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+nav{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+nav button{background:none;border:0;padding:10px 0;min-height:44px;color:var(--mid);font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;border-color:var(--hot)}
+h1{font-size:25px;line-height:1.35;letter-spacing:-.03em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+p{margin:0 0 12px}.dim{color:var(--mid);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.go{background:var(--ink);color:#fff;border:0;min-height:54px;padding:6px 16px;font-weight:700;font-size:17px;line-height:1.3}
+.go.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.go:active{transform:translateY(1px)}.go:disabled{opacity:.35;cursor:default}
+.say{min-height:104px;margin-top:12px}.say b{font-size:19px;line-height:1.45;display:block;margin-bottom:4px}
+.dots{display:flex;gap:6px;margin:0 0 6px}.dots i{width:26px;height:6px;background:var(--line)}.dots .o{background:var(--ink)}.dots .x{background:var(--hot)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row .go{flex:1;min-width:120px;font-size:16px;min-height:50px}
+.seg{display:flex;margin:4px 0 10px}.seg button{flex:1;min-height:46px;background:#fff;border:2px solid var(--ink);margin-left:-2px;font-size:15px;padding:0 4px}.seg button:first-child{margin-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+svg.board,canvas.board{display:block;width:100%;height:auto;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+svg text{font-family:inherit;fill:var(--ink)}
+.h{fill:var(--hot);stroke:#fff;stroke-width:3;cursor:grab}
+.bar{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:8px;margin:7px 0;font-size:16px}
+.bar span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.bar div{height:16px;background:var(--pale);position:relative}.bar div i{position:absolute;top:0;height:100%;background:var(--ink)}.bar.win div i{background:var(--hot)}
+label.sl{display:block;margin:10px 0 2px}label.sl span{display:flex;justify-content:space-between;font-size:15px}label.sl b{font-size:17px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);touch-action:pan-y}
+input[type=text]{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:0;padding:8px 12px;font-size:17px;background:#fff}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--line);color:var(--mid);font-size:13.5px;line-height:1.6}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.board{border:2px solid var(--ink)}
+.map{display:flex;gap:14px;list-style:none;margin:0 0 6px;padding:0;font-size:14px;color:var(--mid)}.map li[aria-current=true]{color:var(--ink);font-weight:800;border-bottom:3px solid var(--hot)}
+.num{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:10px}.num div{background:#fff;padding:6px 10px;font-size:13.5px;color:var(--mid)}.num b{display:block;font-size:21px;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.how{font-size:15px;margin:8px 0 0;min-height:52px;font-variant-numeric:tabular-nums}
+</style>
+<main>
+<nav><button data-t="walk" aria-current="true">내려가기</button><button data-t="table">걸음 견주기</button></nav>
+
+<section id="walk">
+ <ol class="map" id="map"></ol>
+ <h1 id="wh"></h1>
+ <p class="dim" id="wd"></p>
+ <svg class="board" id="ws" viewBox="0 0 320 250" style="touch-action:auto" role="img" aria-label="안개 낀 골짜기"></svg>
+ <div class="num"><div>벌점<b id="v0"></b></div><div>기울기<b id="v1"></b></div><div>걸음<b id="v2"></b></div></div>
+ <p class="how" id="how"></p>
+ <label class="sl"><span>보폭<b id="sv"></b></span><input type="range" id="sr" min="0" max="100"></label>
+ <div class="row" id="act"><button class="go" id="w1">한 걸음</button><button class="go alt" id="w10">열 걸음</button></div>
+ <div class="say" id="ask" role="status"></div>
+</section>
+
+<section id="table" hidden>
+ <h1>보폭 셋이 함께 출발하면?</h1>
+ <p class="dim">책에서 연필로 내려간 골짜기입니다. 자리 4에서 셋이 함께 떠납니다. 한 걸음에 벌점이 어떻게 바뀌는지 보세요.</p>
+ <svg class="board" id="ts" viewBox="0 0 320 250" style="touch-action:auto" role="img" aria-label="보폭이 다른 셋이 내려가는 그림"></svg>
+ <div id="tl"></div>
+ <div class="row"><button class="go" id="t1">다 같이 한 걸음</button><button class="go alt" id="t0">처음부터</button></div>
+ <div class="say" id="tt" role="status"></div>
+</section>
+<footer>「AI 이전에 수학이 있었다」 8장 놀이. 챗봇도 이렇게 배우지만 손잡이가 둘이 아니라 1,750억 개쯤 됩니다(<span style="white-space:nowrap">GPT-3</span> 가운데 가장 큰 것).</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 받침에 맞추어 조사를 붙인다: josa('배','이','가') → '배가'
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const onTab={};
+function tab(t){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));for(const k in onTab)onTab[k](k===t);scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+// 손가락으로 끄는 손잡이. pts 는 [x,y] 배열, move(i,x,y) 가 자리를 정하고 다시 그린다.
+function handles(svg,pts,move,end,names=[]){
+ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');svg.append(g);let cur=-1;const el=[];
+ const sync=()=>{while(el.length<pts.length){const c=document.createElementNS(NS,'circle'),i=el.length;c.setAttribute('class','h');c.setAttribute('r',13);c.setAttribute('tabindex',0);c.setAttribute('role','button');c.setAttribute('aria-label',(names[i]||`손잡이 ${i+1}`)+'. 화살표 단추로 옮깁니다');
+   c.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(!d)return;e.preventDefault();move(i,pts[i][0]+d[0],pts[i][1]+d[1]);sync();clearTimeout(c.t);c.t=setTimeout(()=>end&&end(i),500)};g.append(c);el.push(c)}
+  while(el.length>pts.length)el.pop().remove();el.forEach((c,i)=>{c.setAttribute('cx',pts[i][0]);c.setAttribute('cy',pts[i][1])})};
+ const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+ svg.addEventListener('pointerdown',e=>{if(g.style.display==='none')return;const[x,y]=at(e);let b=1e9;cur=-1;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;cur=i}});if(b>(svg.dataset.reach||60)){cur=-1;return}try{svg.setPointerCapture(e.pointerId)}catch{}move(cur,x,y);sync()});
+ svg.addEventListener('pointermove',e=>{if(cur<0)return;move(cur,...at(e));sync()});
+ const up=()=>{if(cur<0)return;const i=cur;cur=-1;end&&end(i)};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ sync();return{sync,show:v=>g.style.display=v?'':'none'}}
+
+const HOT='#e8502f',INK='#18233a',f2=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// 땅: f 는 벌점, g 는 기울기. 놀이에 쓰는 셈은 모두 「자리 − 기울기 × 보폭」 하나다.
+const LV=[
+ {n:'첫째 골짜기',h:'안개가 짙습니다. 바닥을 찾아 내려가세요',d:'보이는 것은 발밑의 기울기뿐입니다. 보폭을 정하고 한 걸음씩 가 보세요.',f:x=>x*x,g:x=>2*x,s:4,r:6.2,top:40,st:.05,floor:0},
+ {n:'둘째 골짜기',h:'다른 골짜기입니다. 바닥이 어디일까요?',d:'기울기가 0에 가까워지면 걸음이 멈춥니다. 멈춘 곳이 바닥인지는 여러분이 정하세요.',f:x=>.04*(x*x-9)**2+.5*x+2,g:x=>.16*x*(x*x-9)+.5,s:5,r:5.6,top:26,st:.05,floor:null},
+ {n:'안장',h:'이번에는 손잡이가 둘입니다',d:'하늘에서 내려다본 그림입니다. 파랄수록 낮고 붉을수록 높습니다. 화살표가 내리막 쪽입니다.',two:1,f:([x,y])=>x*x-y*y+y**4/4+1,g:([x,y])=>[2*x,-2*y+y**3],s:[1.8,0],r:2.2,st:.1}];
+let fx=0;{let m=1e9;for(let x=-5;x<5;x+=.001){const v=LV[1].f(x);if(v<m){m=v;fx=x}}LV[1].floor=fx}
+let lv=0,pos,trail,steps,step,state,timer=0; // state: go 걷는 중, stop 멈춤, out 튕겨 나감, end 안개 걷힘
+const toStep=k=>+(.01*Math.pow(120,k/100)).toPrecision(2),toK=s=>Math.log(s/.01)/Math.log(120)*100; // 0.01 ~ 1.2
+const len=v=>Array.isArray(v)?Math.hypot(...v):Math.abs(v);
+function load(i){clearInterval(timer);timer=0;lv=i;const L=LV[i];pos=L.two?[...L.s]:L.s;trail=[pos];steps=0;state='go';$('sr').value=toK(L.st);step=L.st;$('map').innerHTML=LV.map((l,k)=>`<li aria-current="${k===i}">${l.n}</li>`).join('');$('wh').textContent=L.h;$('wd').textContent=L.d;$('ask').innerHTML='';$('act').hidden=false;$('how').textContent=L.two?'':'주황 선이 발밑의 기울기입니다. 0보다 크면 오른쪽이 오르막이니 왼쪽으로 갑니다.';draw()}
+const X=x=>160+x/LV[lv].r*160,Y=v=>228-v/LV[lv].top*205;
+function draw(){const L=LV[lv],G=L.g(pos),lift=state==='end'||state==='out';let g='';
+ const holes=trail.slice(-60).map(p=>{const[a,b]=L.two?T2(p):[X(p),Y(L.f(p))];return`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${L.two?30:34}" fill="url(#hl)"/>`}).join('');
+ const defs=`<defs><radialGradient id="hl"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="fog"><rect x="-3" y="-3" width="326" height="256" fill="#fff"/>${holes}</mask><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f8"/><stop offset="1" stop-color="#cdd6e3"/></linearGradient></defs>`;
+ if(L.two){g+=MAP2();}
+ else{let d='';for(let i=0;i<=160;i++){const x=-L.r+i/80*L.r;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(L.f(x)).toFixed(1)}g+=`<path d="${d}L320 250H0z" fill="#dbe3ee"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="3"/>`}
+ g+=`<rect x="-3" y="-3" width="326" height="256" fill="url(#mist)" mask="url(#fog)" opacity="${lift?0:1}"${calm?'':' style="transition:opacity .8s"'}/>`;
+ const P=trail.map(p=>L.two?T2(p):[X(p),Y(L.f(p))]);
+ g+=`<path d="M${P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${HOT}" stroke-width="1.6" stroke-dasharray="4 4"/>`+P.slice(0,-1).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="${HOT}"/>`).join('');
+ const[a,b]=P[P.length-1];
+ if(L.two){const n=len(G);if(n>.02&&state==='go'){const u=[-G[0]/n,-G[1]/n],l=16+Math.min(26,n*8),p=[a+u[0]*l,b-u[1]*l],q=[-u[1],u[0]];g+=`<path d="M${a} ${b}L${p.join(' ')}" stroke="${INK}" stroke-width="4"/><path d="M${p[0]+u[0]*9} ${p[1]-u[1]*9}L${p[0]+q[0]*7} ${p[1]-q[1]*7}L${p[0]-q[0]*7} ${p[1]+q[1]*7}z" fill="${INK}"/>`}g+=`<circle cx="${a}" cy="${b}" r="8" fill="${HOT}" stroke="#fff" stroke-width="2.5"/>`}
+ else{const sl=-G*(205/L.top)/(160/L.r),k=30/Math.hypot(1,sl);g+=`<path d="M${a-k} ${b-k*sl}L${a+k} ${b+k*sl}" stroke="${HOT}" stroke-width="4" stroke-linecap="round"/><g transform="translate(${a.toFixed(1)} ${(b-3).toFixed(1)})"><circle cy="-29" r="6.5" fill="${INK}"/><path d="M0 -22V-9M0 -9L-5 0M0 -9L5 0M-8 -13L0 -19L8 -13" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+ $('ws').innerHTML=defs+g;$('v0').textContent=f2(L.f(pos));$('v1').textContent=f2(L.two?len(G):G);$('v2').textContent=steps;$('sv').textContent=step;const go=state==='go';$('w1').disabled=$('w10').disabled=!go}
+// 내려다본 그림
+const T2=([x,y])=>[160+x*52,125-y*52];
+let m2='';function MAP2(){if(m2)return m2;const L=LV[2],c=document.createElement('canvas'),n=2;c.width=320/n;c.height=250/n;const q=c.getContext('2d'),C=[[63,91,143],[238,242,248],[232,110,80]];
+ for(let i=0;i<c.width;i++)for(let j=0;j<c.height;j++){const x=(i*n+1-160)/52,y=(125-j*n-1)/52,v=clamp(Math.floor(L.f([x,y])*3)/3,0,5)/5,t=v*2,k=t<1?0:1,m=t<1?t:t-1;q.fillStyle=`rgb(${C[k].map((z,h)=>Math.round(z+(C[k+1][h]-z)*m))})`;q.fillRect(i,j,1,1)}return m2=`<image href="${c.toDataURL()}" width="320" height="250"/>`}
+function one(){const L=LV[lv],G=L.g(pos),was=L.f(pos);if(L.two)pos=pos.map((p,i)=>p-step*G[i]);else pos=pos-step*G;steps++;trail.push(pos);const out=L.two?Math.abs(pos[0])>3||Math.abs(pos[1])>2.35:Math.abs(pos)>L.r,now=L.f(pos);
+ $('how').textContent=L.two?`기울기의 반대쪽으로 ${f2(len(G)*step)}만큼 옮겼습니다. 벌점은 ${f2(was)}에서 ${f2(now)}`:`${f2(Math.abs(G))} × ${step} = ${f2(Math.abs(G)*step)}만큼 ${G>0?'왼쪽':'오른쪽'}으로 갔습니다. 벌점은 ${f2(was)}에서 ${f2(now)}`;
+ if(out){state='out';stopRun();draw();$('act').hidden=true;$('ask').innerHTML=`<b>튕겨 나갔습니다</b><p class="dim">보폭 ${josa2(step)} 너무 컸습니다. 바닥을 지나쳐 반대편 더 높은 곳에 올라서고, 거기는 더 가파르니 다음 걸음은 더 커집니다.</p><button class="go" id="re">보폭을 줄여 다시</button>`;$('re').onclick=()=>load(lv);return}
+ if(len(L.g(pos))<.06){state='stop';stopRun();draw();quiz();return}
+ draw();if(steps===40&&len(L.g(pos))>=.06)$('ask').innerHTML=`<p class="dim">${!L.two&&Math.sign(L.g(trail[trail.length-2]))!==Math.sign(L.g(pos))?'바닥을 사이에 두고 왔다 갔다만 합니다. 보폭을 줄이면 어떻게 될까요?':'걸음이 많습니다. 보폭을 키우면 어떻게 될까요?'}</p>`}
+const josa2=s=>s+(/[2459]$/.test(String(s))?'가':'이');
+function stopRun(){clearInterval(timer);timer=0}
+$('w1').onclick=()=>{stopRun();if(state==='go')one()};
+$('w10').onclick=()=>{if(timer||state!=='go')return;let k=0;timer=setInterval(()=>{if(state!=='go'||k++>=10)return stopRun();one()},calm?20:140)};
+$('sr').oninput=()=>{step=toStep(+$('sr').value);$('sv').textContent=step};
+function quiz(){$('act').hidden=true;$('ask').innerHTML='<b>거의 평평합니다. 여기가 바닥일까요?</b><div class="two"><button class="go" id="qy">바닥입니다</button><button class="go alt" id="qn">아닌 것 같습니다</button></div>';$('qy').onclick=()=>ans(1);$('qn').onclick=()=>ans(0)}
+function ans(y){const L=LV[lv];state='end';draw();let b,t,btn;
+ if(lv===0){b=y?`${steps}걸음 만에 바닥에 닿았습니다`:'사실은 바닥이었습니다';t='안개를 걷으니 그릇처럼 생긴 골짜기입니다. 내려갈수록 기울기가 작아져서 걸음도 저절로 작아졌습니다. 보폭을 바꾸면 더 빨리 올 수도, 튕겨 나갈 수도 있습니다.';btn=[['다음 골짜기',()=>load(1)],['다른 보폭으로',()=>load(0)]]}
+ else if(lv===1&&Math.abs(pos)<1.7){b='하필 언덕 꼭대기에 섰습니다';t='꼭대기도 기울기가 0입니다. 골짜기 두 개의 한가운데라 어느 쪽으로든 내려갈 수 있습니다.';btn=[['보폭을 바꿔 다시',()=>load(1)],['마지막, 안장',()=>load(2)]]}
+ else if(lv===1){const deep=Math.abs(pos-L.floor)<.6;b=deep?(y?'가장 낮은 바닥을 찾았습니다':'사실은 가장 낮은 바닥이었습니다'):(y?'옆에 더 낮은 골짜기가 있었습니다':'잘 의심했습니다. 옆에 더 낮은 골짜기가 있습니다');t=deep?'얕은 웅덩이를 훌쩍 넘어왔습니다. 하지만 안개 속에서는 이보다 낮은 곳이 없다고 장담할 수 없습니다. 기계도 그렇습니다.':'발밑의 기울기만 보아서는 알 수 없습니다. 보폭을 크게 하면 얕은 웅덩이를 건너뛰기도 합니다. 얼마면 될까요?';btn=deep?[['마지막, 안장',()=>load(2)],['다시 해 보기',()=>load(1)]]:[['보폭을 바꿔 다시',()=>load(1)],['마지막, 안장',()=>load(2)]]}
+ else{const sad=Math.abs(pos[1])<.5;if(sad){b=y?'바닥이 아니었습니다. 안장입니다':'맞습니다. 여기는 안장입니다';t='좌우로는 골짜기 바닥이지만 위아래로는 언덕 꼭대기입니다. 바로 이 점에서는 기울기가 0이라 걸음이 멈춥니다. 옆으로 아주 조금만 밀어 보면 어떨까요?';btn=[['살짝 밀기',nudge],['처음부터',()=>load(2)]]}
+  else{b='이제 진짜 바닥입니다';t='멈춘 곳이 바닥은 아니었습니다. 아주 조금 비틀거린 덕분에 안장에서 벗어났습니다. AI를 가르칠 때 글을 조금씩 뽑아 보면 걸음이 비틀거리는데, 그것이 도움이 되기도 합니다.';btn=[['보폭 셋 견주기',()=>tab('table')],['처음부터 다시',()=>load(0)]]}}
+ $('ask').innerHTML=`<b>${b}</b><p class="dim">${t}</p><div class="row"><button class="go" id="b0">${btn[0][0]}</button><button class="go alt" id="b1">${btn[1][0]}</button></div>`;$('b0').onclick=btn[0][1];$('b1').onclick=btn[1][1]}
+function nudge(){pos=[pos[0],pos[1]+(Math.random()<.5?-.06:.06)];trail.push(pos);state='go';$('act').hidden=false;$('ask').innerHTML='';$('how').textContent='0.06만큼 밀었습니다. 기울기가 아주 조금 생겼습니다. 열 걸음을 눌러 보세요.';draw()}
+load(0);
+// ── 견주기 ──
+const TS=[[.1,'보폭 0.1',INK],[.45,'보폭 0.45','#3f7d57'],[1.1,'보폭 1.1',HOT]];let tp,tn;
+function tdraw(){const X=x=>160+x*18,Y=v=>232-v*3.05;let d='';for(let i=-88;i<=88;i++){const x=i/10;d+=(i>-88?'L':'M')+X(x)+' '+Y(x*x).toFixed(1)}let g=`<path d="${d}" fill="none" stroke="#a9b4c5" stroke-width="2.5"/>`;
+ TS.forEach(([s,n,c],k)=>{const P=tp[k].filter(x=>Math.abs(x)<8.6);g+=`<path d="M${P.map(x=>X(x).toFixed(1)+' '+Y(x*x).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="${k===1?'0':k?'5 4':'2 3'}"/>`+P.map((x,i)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(x*x).toFixed(1)}" r="${i===tp[k].length-1?8-k:3}" fill="${c}"/>`).join('')});$('ts').innerHTML=g;
+ $('tl').innerHTML=TS.map(([s,n,c],k)=>{const x=tp[k][tp[k].length-1],v=x*x;return`<div class="bar"><span>${n.replace('보폭 ','')}</span><div><i style="background:${c};width:${Math.min(100,v/64*100)}%"></i></div><span>${v>=1000?Math.round(v).toLocaleString():f2(v)}</span></div>`}).join('');
+ $('tt').innerHTML=tn?tn<4?`<p class="dim">${tn}걸음째 벌점입니다.</p>`:`<b>${tn}걸음째</b><p class="dim">작은 보폭은 천천히 내려가고, 알맞은 보폭은 벌써 바닥이고, 큰 보폭은 갈수록 멀어집니다. 얼마가 알맞은지는 골짜기마다 달라서 미리 알 수 없습니다.</p>`:'<p class="dim">막대가 짧을수록 벌점이 작습니다.</p>';$('t1').disabled=tn>=12}
+const tset=()=>{tn=0;tp=TS.map(()=>[4]);tdraw()};$('t0').onclick=tset;$('t1').onclick=()=>{tn++;TS.forEach(([s],k)=>{const x=tp[k][tp[k].length-1];tp[k].push(x-s*2*x)});tdraw()};tset();
+onTab.walk=on=>{if(!on)stopRun()};
+</script>
+</html>
