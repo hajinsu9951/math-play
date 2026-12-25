@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>1,000명 검사</title>
+<style>
+:root{--ink:#18233a;--hot:#e8502f;--hot-d:#c23c1f;--mid:#5d6a80;--line:#cfd7e3;--pale:#eef2f8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.65 Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:560px;margin:0 auto;padding:18px 20px 40px;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,.h:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+nav{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+nav button{background:none;border:0;padding:10px 0;min-height:44px;color:var(--mid);font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;border-color:var(--hot)}
+h1{font-size:25px;line-height:1.35;letter-spacing:-.03em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+p{margin:0 0 12px}.dim{color:var(--mid);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.go{background:var(--ink);color:#fff;border:0;min-height:54px;padding:6px 16px;font-weight:700;font-size:17px;line-height:1.3}
+.go.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.go:active{transform:translateY(1px)}.go:disabled{opacity:.35;cursor:default}
+.say{min-height:104px;margin-top:12px}.say b{font-size:19px;line-height:1.45;display:block;margin-bottom:4px}
+.dots{display:flex;gap:6px;margin:0 0 6px}.dots i{width:26px;height:6px;background:var(--line)}.dots .o{background:var(--ink)}.dots .x{background:var(--hot)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row .go{flex:1;min-width:120px;font-size:16px;min-height:50px}
+.seg{display:flex;margin:4px 0 10px}.seg button{flex:1;min-height:46px;background:#fff;border:2px solid var(--ink);margin-left:-2px;font-size:15px;padding:0 4px}.seg button:first-child{margin-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+svg.board,canvas.board{display:block;width:100%;height:auto;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+svg text{font-family:inherit;fill:var(--ink)}
+.h{fill:var(--hot);stroke:#fff;stroke-width:3;cursor:grab}
+.bar{display:grid;grid-template-columns:84px 1fr 62px;align-items:center;gap:8px;margin:7px 0;font-size:16px}
+.bar span:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.bar div{height:16px;background:var(--pale);position:relative}.bar div i{position:absolute;top:0;height:100%;background:var(--ink)}.bar.win div i{background:var(--hot)}
+label.sl{display:block;margin:10px 0 2px}label.sl span{display:flex;justify-content:space-between;font-size:15px}label.sl b{font-size:17px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);touch-action:pan-y}
+input[type=text]{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:0;padding:8px 12px;font-size:17px;background:#fff}
+footer{margin-top:34px;padding-top:12px;border-top:1px solid var(--line);color:var(--mid);font-size:13.5px;line-height:1.6}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.big{font-size:19px;line-height:1.5;margin:6px 0 2px}.say .big b,.big b{display:inline;font-size:34px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.key{display:flex;gap:16px;font-size:14.5px;margin:8px 0 6px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sc{margin:0 0 8px;padding:0;list-style:none;font-size:17px;line-height:1.6}.sc b{color:var(--hot-d)}
+canvas.board{border:0;touch-action:auto}
+</style>
+<main>
+<nav><button data-t="guess" aria-current="true">짐작하기</button><button data-t="change">바꿔 보기</button></nav>
+
+<section id="guess">
+ <div class="dots" id="dots" aria-hidden="true"></div>
+ <h1 id="gh"></h1>
+ <ul class="sc" id="gc"></ul>
+ <div id="gi"><label class="sl"><span>양성인 사람이 정말 환자일 가능성<b id="gv"></b></span><input type="range" id="gr" min="0" max="100" value="50"></label>
+ <div class="row" style="margin-top:4px"><button class="go" id="gg">1,000명 검사하기</button></div></div>
+ <div id="ga" hidden><canvas class="board" id="c1" width="680" height="600" role="img"></canvas><div class="key"><span><i style="background:#e8502f"></i>환자</span><span><i style="background:#8fa3c4"></i>건강한 사람</span></div></div>
+ <div class="say" id="gs" role="status"></div>
+</section>
+
+<section id="change" hidden>
+ <h1 id="mh"></h1>
+ <canvas class="board" id="c2" width="680" height="600" role="img"></canvas>
+ <div class="key"><span><i style="background:#e8502f"></i>환자</span><span><i style="background:#8fa3c4"></i>건강한 사람</span></div>
+ <p class="big" id="mb" role="status"></p>
+ <p class="dim" id="md"></p>
+ <label class="sl"><span>1,000명 가운데 환자<b id="n0"></b></span><input type="range" id="r0" min="0" max="100"></label>
+ <label class="sl"><span>환자를 찾아내는 정도<b id="n1"></b></span><input type="range" id="r1" min="0" max="100"></label>
+ <label class="sl"><span>건강한 사람을 맞게 알리는 정도<b id="n2"></b></span><input type="range" id="r2" min="0" max="100"></label>
+ <div class="say" id="ms" role="status"></div>
+</section>
+<footer>「AI 이전에 수학이 있었다」 12장 놀이. 병과 검사의 숫자는 셈하기 쉽게 지은 것이며 실제 검사가 아닙니다. 사람 수는 반올림했습니다.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 받침에 맞추어 조사를 붙인다: josa('배','이','가') → '배가'
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
+const onTab={};
+function tab(t){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));for(const k in onTab)onTab[k](k===t);scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+// 손가락으로 끄는 손잡이. pts 는 [x,y] 배열, move(i,x,y) 가 자리를 정하고 다시 그린다.
+function handles(svg,pts,move,end,names=[]){
+ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');svg.append(g);let cur=-1;const el=[];
+ const sync=()=>{while(el.length<pts.length){const c=document.createElementNS(NS,'circle'),i=el.length;c.setAttribute('class','h');c.setAttribute('r',13);c.setAttribute('tabindex',0);c.setAttribute('role','button');c.setAttribute('aria-label',(names[i]||`손잡이 ${i+1}`)+'. 화살표 단추로 옮깁니다');
+   c.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]}[e.key];if(!d)return;e.preventDefault();move(i,pts[i][0]+d[0],pts[i][1]+d[1]);sync();clearTimeout(c.t);c.t=setTimeout(()=>end&&end(i),500)};g.append(c);el.push(c)}
+  while(el.length>pts.length)el.pop().remove();el.forEach((c,i)=>{c.setAttribute('cx',pts[i][0]);c.setAttribute('cy',pts[i][1])})};
+ const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
+ svg.addEventListener('pointerdown',e=>{if(g.style.display==='none')return;const[x,y]=at(e);let b=1e9;cur=-1;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<b){b=d;cur=i}});if(b>(svg.dataset.reach||60)){cur=-1;return}try{svg.setPointerCapture(e.pointerId)}catch{}move(cur,x,y);sync()});
+ svg.addEventListener('pointermove',e=>{if(cur<0)return;move(cur,...at(e));sync()});
+ const up=()=>{if(cur<0)return;const i=cur;cur=-1;end&&end(i)};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ sync();return{sync,show:v=>g.style.display=v?'':'none'}}
+
+const run=(n,se,sp)=>{const tp=Math.round(n*se/100),fp=Math.round((1000-n)*(100-sp)/100);return{n,tp,fp,fn:n-tp,tn:1000-n-fp,pos:tp+fp}},pct=v=>v>0&&v<.01?(v*100).toFixed(1)+'%':Math.round(v*100)+'%',N=v=>v.toLocaleString();
+// 점 1,000개. 위는 음성, 아래는 양성. 앞의 n개가 환자다.
+class Dots{constructor(id){this.c=$(id);this.x=this.c.getContext('2d');this.p=null;this.id=0}
+ lay(k,y0,H){if(!k)return[];const W=680;let c=1,s;for(;;c++){s=W/c;if(Math.ceil(k/c)*s<=H&&s<=34)break}return Array.from({length:k},(_,i)=>[(i%c+.5)*s,y0+(Math.floor(i/c)+.5)*s,s*.38])}
+ set(r,go=true,split=true){const T=new Array(1000);let neg,pos;if(split){neg=this.lay(r.fn+r.tn,40,225);pos=this.lay(r.pos,335,260)}else neg=this.lay(1000,40,520);
+  const idx={tp:0,fn:0};for(let i=0;i<1000;i++){const sick=i<r.n;let q;if(!split)q=neg[i];else if(sick)q=i<r.tp?pos[i]:neg[i-r.tp];else{const j=i-r.n;q=j<r.fp?pos[r.tp+j]:neg[r.fn+j-r.fp]}T[i]=[...q,sick]}
+  this.lab=split?[`음성 ${N(r.fn+r.tn)}명`+(r.fn?` (놓친 환자 ${N(r.fn)}명)`:''),`양성 ${N(r.pos)}명`]:['1,000명'];this.c.setAttribute('aria-label',this.lab.join(', '));
+  const A=this.p||T,my=++this.id,t0=performance.now(),D=go&&!calm&&this.p?650:0;const f=t=>{if(my!==this.id)return;const k=D?Math.min(1,Math.max(0,(t-t0)/D)):1,e=k<.5?2*k*k:1-2*(1-k)**2;this.p=T.map((q,i)=>[A[i][0]+(q[0]-A[i][0])*e,A[i][1]+(q[1]-A[i][1])*e,A[i][2]+(q[2]-A[i][2])*e,q[3]]);this.draw(split);if(k<1)requestAnimationFrame(f)};f(t0)}
+ draw(split){const x=this.x;x.clearRect(0,0,680,600);x.fillStyle='#18233a';x.font="700 27px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(this.lab[0],2,26);if(split){x.fillText(this.lab[1],2,318);x.fillStyle='#cfd7e3';x.fillRect(0,280,680,2)}
+  for(const s of[false,true]){x.fillStyle=s?'#e8502f':'#8fa3c4';x.beginPath();for(const[a,b,r,k]of this.p)if(k===s){x.moveTo(a+r,b);x.arc(a,b,r,0,7)}x.fill()}}}
+// ── 짐작하기 ──
+const D1=new Dots('c1'),RD=[
+ [10,90,90,['1,000명 가운데 <b>10명</b>이 환자','환자는 10명 중 9명을 찾아냄','건강한 사람은 10명 중 9명에게 이상 없다고 함'],'건강한 사람이 워낙 많아서 그중 10분의 1만 잘못 걸려도 진짜 환자보다 훨씬 많습니다.'],
+ [100,90,90,['1,000명 가운데 <b>100명</b>이 환자','검사는 조금 전과 똑같음'],'검사는 그대로인데 답이 크게 달라졌습니다. 바뀐 것은 출발선, 검사하기 전의 짐작입니다.'],
+ [1,100,99,['1,000명 가운데 <b>1명</b>이 환자','환자는 빠짐없이 찾아냄','건강한 사람은 100명 중 99명에게 이상 없다고 함'],'99%나 맞히는 검사인데도 그렇습니다. 드문 병일수록 양성 하나로 단정할 수 없습니다.'],
+ [500,90,90,['1,000명 가운데 <b>500명</b>이 환자','검사는 처음과 똑같음'],'환자가 절반이면 비로소 검사의 숫자와 같아집니다. 90%라는 짐작은 이럴 때만 맞습니다.'],
+ [10,100,0,['1,000명 가운데 <b>10명</b>이 환자','<b>누가 와도 양성</b>이라고 하는 검사기'],'검사를 받기 전과 하나도 달라지지 않았습니다. 언제나 자신 있는 챗봇의 말투가 이 검사기와 같습니다.']];
+let gi=0,er=[];const gd=()=>$('dots').innerHTML=RD.map((_,i)=>`<i class="${er[i]===undefined?'':er[i]<=10?'o':'x'}"></i>`).join('');
+function gask(){const q=RD[gi];gd();$('gh').textContent=gi?'이번에는요?':'검사 결과가 양성입니다. 정말 환자일까요?';$('gc').innerHTML=q[3].map(s=>`<li>${s}</li>`).join('');$('gc').hidden=false;$('gi').hidden=false;$('ga').hidden=true;$('gs').innerHTML='';$('gr').value=50;$('gv').textContent='50%';D1.p=null}
+$('gr').oninput=()=>$('gv').textContent=$('gr').value+'%';
+$('gg').onclick=()=>{const[n,a,b,,why]=RD[gi],r=run(n,a,b),v=Math.round(r.tp/r.pos*100),g=+$('gr').value,d=Math.abs(v-g);er.push(d);gi++;gd();$('gi').hidden=true;$('ga').hidden=false;D1.set(r,false,false);setTimeout(()=>D1.set(r),calm?0:500);
+ $('gs').innerHTML=`<p class="big">양성 ${N(r.pos)}명 가운데 환자 ${r.tp}명, <b>${v}%</b></p><p>짐작은 ${g}%였습니다. ${d<=3?'거의 맞혔습니다.':d<=10?'가까웠습니다.':`${d}%포인트 차이가 납니다.`}</p><p class="dim">${why}</p><button class="go" id="gn">${gi<5?'다음':'결과 보기'}</button>`;$('gn').onclick=()=>{gi<5?gask():gend();scrollTo(0,0)}};
+function gend(){const m=Math.round(er.reduce((a,b)=>a+b)/5);$('gh').textContent=`다섯 번의 짐작은 평균 ${m}%포인트 빗나갔습니다`;$('gc').hidden=true;$('ga').hidden=true;$('gs').innerHTML='<p>같은 「양성」인데 답은 1%에서 90%까지 갈렸습니다. 검사가 얼마나 정확한지만 보면 이 차이를 놓칩니다. 처음에 환자가 몇 명이었는지를 함께 보아야 합니다.</p><div class="row"><button class="go" id="g1">직접 바꿔 보기</button><button class="go alt" id="g2">처음부터</button></div>';$('g1').onclick=()=>tab('change');$('g2').onclick=()=>{gi=0;er=[];gask()}}
+gask();
+// ── 바꿔 보기 ── 환자 수 막대는 1~500명을 고르게 잡기 쉽도록 앞쪽을 촘촘히 했다
+const NS=[...Array.from({length:20},(_,i)=>i+1),...Array.from({length:16},(_,i)=>25+i*5),...Array.from({length:40},(_,i)=>110+i*10)].filter((v,i,a)=>a.indexOf(v)===i);$('r0').max=NS.length-1;
+const D2=new Dots('c2'),MS=[
+ ['환자는 10명 그대로 두고, 양성의 절반 이상이 진짜 환자가 되게 해 보세요',(n,a,b,r)=>n===10&&r.pos&&r.tp/r.pos>=.5,'건강한 사람을 잘못 걸지 않아야 합니다','드문 병에서 양성을 믿으려면 환자를 더 잘 찾는 것보다 건강한 사람을 잘못 걸지 않는 쪽이 훨씬 큰 힘을 냅니다. 100명 중 1명만 잘못 걸어도 열 명쯤 됩니다.'],
+ ['검사는 90%, 90%에 두고, 양성의 절반 이상이 진짜 환자가 되게 해 보세요',(n,a,b,r)=>a===90&&b===90&&r.tp/r.pos>=.5,'출발선을 옮겼습니다','증상이 있는 사람들만 모아 검사하면 환자가 많아집니다. 병원이 아무에게나 모든 검사를 하지 않는 까닭 가운데 하나입니다.'],
+ ['받으나 마나 한 검사를 만들어 보세요',(n,a,b,r)=>a>0&&a+b===100,'양성이 나와도 짐작이 그대로입니다','환자든 건강한 사람이든 똑같은 비율로 양성이 나오면 결과를 보고 믿음을 바꿀 까닭이 없습니다. 맞을 때와 틀릴 때 결과가 달라야 검사입니다.']];
+let ms=0,won=false;function mset(n,a,b){$('r0').value=NS.indexOf(n);$('r1').value=a;$('r2').value=b;mdraw(false)}
+function mdraw(go=true){const n=NS[+$('r0').value],a=+$('r1').value,b=+$('r2').value,r=run(n,a,b),v=r.pos?r.tp/r.pos:0;$('n0').textContent=n+'명';$('n1').textContent=a+'%';$('n2').textContent=b+'%';D2.set(r,go);
+ $('mb').innerHTML=r.pos?`양성 ${N(r.pos)}명 가운데 환자 ${N(r.tp)}명, <b>${pct(v)}</b>`:'양성이 한 명도 없습니다';$('md').textContent=`검사 전에는 ${pct(n/1000)}였습니다.`+(r.pos?Math.abs(v-n/1000)<.0015||a+b===100?' 달라진 것이 없습니다.':v>n/1000?` 양성이 나온 뒤 ${(v*1000/n).toFixed(v*1000/n<10?1:0)}배가 되었습니다.`:' 양성이 나왔는데 도리어 줄었습니다. 거꾸로 알려 주는 검사입니다.':'');
+ return[n,a,b,r]}
+function mgoal(){won=false;$('mh').textContent=ms<3?MS[ms][0]:'마음껏 바꿔 보세요';$('ms').innerHTML=ms<3?`<p class="dim">${ms+1} / 3 · 아래 손잡이 셋을 움직이세요.</p>`:'<p class="dim">놓치는 환자가 없게 하려면 무엇을 내주어야 할까요? 환자를 다 찾아도 건강한 사람을 많이 잘못 걸면 어떻게 될까요?</p>'}
+const mtry=()=>{const q=mdraw();if(ms<3&&!won&&MS[ms][1](...q)){won=true;$('ms').innerHTML=`<b>${MS[ms][2]}</b><p class="dim">${MS[ms][3]}</p><button class="go" id="mn">${ms<2?'다음 과제':'마음껏 바꿔 보기'}</button>`;$('mn').onclick=()=>{ms++;mgoal();mset(10,90,90);scrollTo(0,0)}}};
+['r0','r1','r2'].forEach(k=>{$(k).oninput=()=>mdraw(false);$(k).onchange=mtry});mset(10,90,90);mgoal();
+</script>
+</html>
