@@ -130,7 +130,7 @@ $('mem').onclick=e=>{const b=e.target.closest('button');if(b){setMem(+b.dataset.
 function setMem(m){mem=m;[...$('mem').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===m))}
 $('save').onclick=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1080;c.height=1350;x.fillStyle='#18233a';x.fillRect(0,0,1080,1350);x.fillStyle='#e8502f';x.fillRect(90,150,10,860);x.fillStyle='#fff';x.font="54px 'Noto Serif KR','Nanum Myeongjo',Batang,serif";
  let y=200;for(const l of show(seq).split('\n')){let w='';for(const ch of l){if(x.measureText(w+ch).width>820){if(y<1010)x.fillText(w,140,y);y+=88;w=''}w+=ch}if(y<1010)x.fillText(w,140,y);y+=88}
- x.font="600 38px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(`기억이 ${mem}글자뿐인 기계가 지은 글`,90,1150);x.fillStyle='#c9d3e6';x.font="32px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(name==='산유화'?'바탕이 된 시: 김소월 「산유화」':'바탕이 된 글: 내가 쓴 글',90,1210);x.fillText('AI 이전에 수학이 있었다 · 9장',90,1262);
+ x.font="600 38px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(`기억이 ${mem}글자뿐인 기계가 지은 글`,90,1150);x.fillStyle='#c9d3e6';x.font="32px 'Noto Sans KR','Malgun Gothic',sans-serif";x.fillText(name==='산유화'?'바탕이 된 시: 김소월 「산유화」':'바탕이 된 글: 내가 쓴 글',90,1210);x.fillText('수학은 AI를 알고 있었다 · 9장',90,1262);
  const a=document.createElement('a');a.download='기계가_지은_글.png';a.href=c.toDataURL('image/png');a.click()};
 // ── 내 글 ──
 $('use').onclick=()=>{const t=read($('ta').value.slice(0,20000));if(t.ch.length<40){$('ms').textContent=`지금 ${t.ch.length}글자입니다. 40글자는 되어야 놀 만합니다. 같은 글자가 여러 번 나올수록 갈림길이 많아집니다.`;return}src=t;name='내 글';setMem(1);$('ms').textContent='';$('wh').textContent='내 글로 만든 기계';start();tab('write')};
